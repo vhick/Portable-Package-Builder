@@ -51,8 +51,8 @@ assert 'InstallerWizard.exe' not in official.replace('Never execute InstallerWiz
 assert 'official' in smoke.lower() and 'test-official.ps1' in smoke
 assert 'Full headless official and custom installer compile' in smoke
 assert 'Install NSIS compiler only for custom-nsis engine' in a
-assert 'portableapps-installer-3.9.24/App/nsis/makensis.exe' in new_test or 'official-makensis.log' in new_test
-assert (root/'third_party/portableapps-installer-3.9.24/App/installer/PortableApps.comInstaller.nsi').is_file()
+assert 'portableapps-installer-3.9.26/App/nsis/makensis.exe' in new_test or 'official-makensis.log' in new_test
+assert (root/'third_party/portableapps-installer-3.9.26/App/installer/PortableApps.comInstaller.nsi').is_file()
 assert 'Data/private/secret.txt' in new_test
 assert 'official' in src and 'both' in src
 print('PASS: Static structure, Data exclusions, bundled official-source compilation, custom NSIS preservation, publisher and fixture coverage')

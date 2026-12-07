@@ -1,3 +1,5 @@
+> Historical r5 / v1.1.0 release instructions. For the 3.9.26 upgrade, see [r6 release guide](UPGRADE-3.9.26.md).
+
 # Official Installer HTML prerequisite and v1.1.0 release guide
 
 ## Which ZIP do I use?

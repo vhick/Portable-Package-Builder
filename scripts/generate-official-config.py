@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 3.9.24 vendor installer config for direct, non-GUI NSIS compilation.
+"""Generate 3.9.26 vendor installer config for direct, non-GUI NSIS compilation.
 
 This is an integration wrapper, not a replacement for upstream template. It
 fails closed on unsupported vendor installer.ini features rather than silently
@@ -106,7 +106,7 @@ def generate(root, template_dir, dest):
                 raise ValueError(f'OFFICIAL_CONFIG_UNSUPPORTED: [{section}] unsupported keys: {sorted(extra)}')
     all_languages=re.findall(r'^\s*\$\{IncludeLang\}\s+([A-Za-z0-9]+)',(template_dir/'PortableApps.comInstaller.nsi').read_text(encoding='utf-16'),flags=re.M)
     if not all_languages or 'English' not in all_languages:
-        raise ValueError('OFFICIAL_SOURCE_INCOMPATIBLE: Cannot parse supported installer languages from 3.9.24 source')
+        raise ValueError('OFFICIAL_SOURCE_INCOMPATIBLE: Cannot parse supported installer languages from 3.9.26 source')
     selected=set()
     if language.lower()=='multilingual':
         # Same default as the upstream wizard: if [Languages].English is not
@@ -124,7 +124,7 @@ def generate(root, template_dir, dest):
     else:
         found=next((x for x in all_languages if x.lower()==language.lower()),None)
         if found is None:
-            raise ValueError(f'Unsupported app language in official 3.9.24: {language}')
+            raise ValueError(f'Unsupported app language in official 3.9.26: {language}')
         language=found
     filename=appid+'_'+display+('_'+language if language.lower()!='multilingual' else '')
     filename=re.sub(r'\s+','_',filename)

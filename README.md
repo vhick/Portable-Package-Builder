@@ -1,11 +1,11 @@
-# Universal Portable Package Builder — r5 (help.html preflight on official source engine)
+# Universal Portable Package Builder — r6 (Installer 3.9.26 source refresh)
 
-This update retains **direct, unattended compilation of the original PortableApps.com Installer 3.9.24 template** alongside the previously working independent NSIS package engine. Both can run within a Windows GitHub Actions job. The custom engine is still the default. Source archive supplied by repository author; no PortableApps.com Installer PAF is downloaded or executed in CI.
+This update retains **direct, unattended compilation of the original PortableApps.com Installer 3.9.26 template** alongside the previously working independent NSIS package engine. Both can run within a Windows GitHub Actions job. The custom engine is still the default. Source archive supplied by repository author; no PortableApps.com Installer PAF is downloaded or executed in CI.
 
 | `engine` | Produced output | Toolchain |
 |---|---|---|
 | `custom-nsis` (default) | Existing custom `.paf.exe` | NSIS provided on runner |
-| `official` | Genuine vendor-template `.paf.exe` | Vendored PortableApps.com 3.9.24 source + bundled NSIS |
+| `official` | Genuine vendor-template `.paf.exe` | Vendored PortableApps.com 3.9.26 source + bundled NSIS |
 | `both` | Two separately named `.paf.exe` files and SHA-256 files | Both toolchains independently |
 
 ## New flow
@@ -14,12 +14,12 @@ This update retains **direct, unattended compilation of the original PortableApp
 2. Copy it to a clean, private staging folder **without Data**.
 3. Copy vendor `App/installer/*` and default wizard header bitmaps into the staged `Other/Source`.
 4. Generate `PortableApps.comInstallerConfig.nsh` from the app's actual metadata and supported `installer.ini` keys.
-5. Run `third_party/portableapps-installer-3.9.24/App/nsis/makensis.exe` **directly** on the unchanged official `.nsi` template. No wizard, GUI, user clicks, or installer download.
+5. Run `third_party/portableapps-installer-3.9.26/App/nsis/makensis.exe` **directly** on the unchanged official `.nsi` template. No wizard, GUI, user clicks, or installer download.
 6. Verify output PE and 7-Zip archive, produce a unique output name, SHA-256 and provenance JSON.
 
 ## New GitHub Actions smoke test
 
-Under **Actions → Official PortableApps 3.9.24 - Real Headless Build Smoke Test** click **Run workflow**. This test builds a synthetic fixture with *both* engines and checks the official payload and exclusion of private Data. It is a real compilation test, NOT an empty-source/guard-only green test. Existing **Universal Packager Self-Test** continues validating the custom engine's upgrade, rollback, and Data preservation.
+Under **Actions → Official PortableApps 3.9.26 - Real Headless Build Smoke Test** click **Run workflow**. This test builds a synthetic fixture with *both* engines and checks the official payload and exclusion of private Data. It is a real compilation test, NOT an empty-source/guard-only green test. Existing **Universal Packager Self-Test** continues validating the custom engine's upgrade, rollback, and Data preservation.
 
 ### In another repository
 
@@ -32,13 +32,15 @@ Under **Actions → Official PortableApps 3.9.24 - Real Headless Build Smoke Tes
     package-revision: r1
 ```
 
-The official build uses the bundled 3.9.24 source. Do not claim a new PortableApps installer version is included when only the *application* gets a new release; these two version numbers are independent.
+The official build uses the bundled 3.9.26 source. Do not claim a new PortableApps installer version is included when only the *application* gets a new release; these two version numbers are independent.
 
 ## Version strategy
 
+**r6 changes:** unmodified 3.9.26 vendor template, new source hashes, updated provenance, Git byte preservation and regression tests. Optional components and online extraction remain unsupported.
+
 **Application upgrades** are automatic: `appinfo.ini` defines PackageVersion and DisplayVersion; the config is regenerated every time.
 
-**PortableApps.com Installer upgrades** are deliberately reviewed: replace the vendored source/toolchain with verified files, update `UPSTREAM-MANIFEST.json` hashes and version gate after inspecting changes in the wizard/template, and rerun the full Windows smoke test. This avoids reliance on SourceForge's mirror redirects and prevents silent breakage from future changes. r5 does not pretend that upstream 3.9.25+ is automatically compatible.
+**PortableApps.com Installer upgrades** are deliberately reviewed: replace the vendored source/toolchain with verified files, update `UPSTREAM-MANIFEST.json` hashes and version gate after inspecting changes in the wizard/template, and rerun the full Windows smoke test. This avoids reliance on SourceForge's mirror redirects and prevents silent breakage from future changes. r6 does not assume that any newer upstream installer is automatically compatible.
 
 ## Supported official-package options
 
@@ -48,16 +50,16 @@ Basic single-application PortableApps.com Format installer, English or Multiling
 
 ## Security / attribution
 
-The original official NSIS template, support files, bitmaps and bundled compiler come from the user's extracted PortableApps.com Installer 3.9.24. The original GPL headers are retained. Vendor licensing and trademark requirements apply; review distribution rights for every packaged app, particularly commercial applications. The official project states additional rules about commercial software. See `third_party/portableapps-installer-3.9.24/UPSTREAM-MANIFEST.json` for source archive provenance and reviewed critical file hashes.
+The original official NSIS template, support files, bitmaps and bundled compiler come from the user's extracted PortableApps.com Installer 3.9.26. The original GPL headers are retained. Vendor licensing and trademark requirements apply; review distribution rights for every packaged app, particularly commercial applications. The official project states additional rules about commercial software. See `third_party/portableapps-installer-3.9.26/UPSTREAM-MANIFEST.json` for source archive provenance and reviewed critical file hashes.
 
 ## Status
 
-The official and custom engines have prior successful smoke-test / Rufus builds (as reported by the project owner). **This new r5 help.html preflight change is locally statically checked but must run through GitHub Actions before a release tag is created.** A successful CI compilation does not independently prove user-data preservation through a real interactive installation and upgrade.
+The official and custom engines have prior successful smoke-test / Rufus builds (as reported by the project owner). **The r6 source refresh is locally checked but must pass Windows GitHub Actions and real installation/upgrade acceptance before a stable release.** A successful CI compilation does not independently prove user-data preservation through a real interactive installation and upgrade.
 
 
-## New in r5 — root `help.html` validation (official engine only)
+## Retained from r5 — root `help.html` validation (official engine only)
 
-The official 3.9.24 installer source requires root HTML content. During the real Rufus b1r4 test, the missing file produced an unclear NSIS `File: "..\..\*.html" -> no files found` error. Rufus b1r5 solved it at the application-specific staging level. The shared builder now fails early with **`OFFICIAL_HELP_MISSING`** or **`OFFICIAL_HELP_INVALID`**, before running the official NSIS compiler. It does **not** manufacture an application help page (which could misstate licensing, support or help links). The `custom-nsis` engine is unchanged and does not require the help page.
+The official 3.9.26 installer source retains the root HTML requirement. During the real Rufus b1r4 test with 3.9.24, the missing file produced an unclear NSIS `File: "..\..\*.html" -> no files found` error. Rufus b1r5 solved it at the application-specific staging level. The shared builder now fails early with **`OFFICIAL_HELP_MISSING`** or **`OFFICIAL_HELP_INVALID`**, before running the official NSIS compiler. It does **not** manufacture an application help page (which could misstate licensing, support or help links). The `custom-nsis` engine is unchanged and does not require the help page.
 
 Place the file in the APPLICATION staging root, beside its launcher, **not in this shared builder's root**:
 
@@ -71,4 +73,4 @@ RufusPortable/
   Data/                 <-- user data; never shipped in installer
 ```
 
-Your application-specific builder should create a genuine, useful, application-specific `help.html` before building the ZIP and calling `Portable-Package-Builder`. The generic shared builder verifies its existence and basic HTML structure only when `engine: official` (or `both`) is selected. See [`docs/HELP-HTML-AND-v1.1.0-RELEASE.md`](docs/HELP-HTML-AND-v1.1.0-RELEASE.md) for upload/tag instructions. Use `custom-nsis` or `official` in your application workflow menu; the underlying shared action retains `both` for compatibility and automated testing, but does not force it on any application.
+Your application-specific builder should create a genuine, useful, application-specific `help.html` before building the ZIP and calling `Portable-Package-Builder`. The generic shared builder verifies its existence and basic HTML structure only when `engine: official` (or `both`) is selected. See [`docs/UPGRADE-3.9.26.md`](docs/UPGRADE-3.9.26.md) for upload/tag instructions. Use `custom-nsis` or `official` in your application workflow menu; the underlying shared action retains `both` for compatibility and automated testing, but does not force it on any application.

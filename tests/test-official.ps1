@@ -79,9 +79,13 @@ try {
   Require ($listing -match 'App[\\/]AppInfo[\\/]appinfo.ini') 'Official PAF missing appinfo.ini.'
   Require ($listing -match 'App[\\/]Fixture[\\/]1.2.3.4[\\/]version.txt') 'Official PAF missing app payload.'
   Require ($listing -notmatch 'secret.txt') 'Official PAF included private user Data.'
+  $provenance=Get-Content -LiteralPath ($official[0].FullName+'.json') -Raw | ConvertFrom-Json
+  Require ($provenance.provenance -eq 'official-3.9.26-source-compiled-bundled-nsis') 'Incorrect official installer provenance.'
+  Require ($provenance.sha256 -eq (Get-FileHash -LiteralPath $official[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()) 'Official installer provenance checksum mismatch.'
+  Require ($listing -match '(?i)help\.html') 'Official PAF missing root help.html.'
   $log=Join-Path $out '_upb_work/official/official-makensis.log'
   Require (Test-Path -LiteralPath $log) 'No official NSIS compilation log; guard-only test would be invalid.'
-  Write-Host 'PASS: Original vendor 3.9.24 NSIS template compiled headlessly into genuine official PAF.'
+  Write-Host 'PASS: Original vendor 3.9.26 NSIS template compiled headlessly into genuine official PAF.'
   Write-Host 'PASS: Custom NSIS engine still emits a separate PAF.'
   Write-Host 'PASS: Original source and personal Data preserved.'
 } finally {

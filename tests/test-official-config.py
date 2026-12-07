@@ -7,7 +7,7 @@ base=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('pacconfig',base/'scripts/generate-official-config.py')
 m=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
-upstream=base/'third_party/portableapps-installer-3.9.24/App/installer'
+upstream=base/'third_party/portableapps-installer-3.9.26/App/installer'
 
 def verify(display, version, extra='', language='English', forbidden=False):
     with tempfile.TemporaryDirectory() as tmp:

@@ -1,4 +1,4 @@
-name: Official PortableApps 3.9.24 - Real Headless Build Smoke Test
+name: Official PortableApps 3.9.26 - Real Headless Build Smoke Test
 on:
   workflow_dispatch:
   push:
@@ -7,8 +7,12 @@ on:
       - 'scripts/generate-official-config.py'
       - 'tests/test-official.ps1'
       - 'README.md'
-      - 'docs/HELP-HTML-AND-v1.1.0-RELEASE.md'
-      - 'third_party/portableapps-installer-3.9.24/**'
+      - 'docs/UPGRADE-3.9.26.md'
+      - 'tests/test-vendor-integrity.py'
+      - '.gitattributes'
+      - 'scripts/build.ps1'
+      - 'action.yml'
+      - 'third_party/portableapps-installer-3.9.26/**'
       - '.github/workflows/official-smoke-test.yml'
 permissions:
   contents: read
@@ -23,7 +27,9 @@ jobs:
         shell: pwsh
         run: |
           python --version
-          if (-not (Test-Path 'third_party/portableapps-installer-3.9.24/App/nsis/makensis.exe')) { throw 'Bundled NSIS missing' }
+          python ./tests/test-vendor-integrity.py
+          if ($LASTEXITCODE -ne 0) { throw 'Vendor integrity test failed' }
+          if (-not (Test-Path 'third_party/portableapps-installer-3.9.26/App/nsis/makensis.exe')) { throw 'Bundled NSIS missing' }
       - name: Install custom NSIS compiler if needed (not for official engine)
         shell: pwsh
         run: |
@@ -38,7 +44,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: portableapps-official-3_9_24-diagnostics
+          name: portableapps-official-3_9_26-diagnostics
           path: official-smoke-diagnostics/*.log
           if-no-files-found: warn
           retention-days: 7

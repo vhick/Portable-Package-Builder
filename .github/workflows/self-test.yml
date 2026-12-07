@@ -12,7 +12,10 @@ jobs:
       - name: Run fast static contract checks
         shell: pwsh
         run: |
+          python ./tests/test-vendor-integrity.py
+          if ($LASTEXITCODE -ne 0) { throw 'Vendor integrity test failed' }
           python ./tests/test-static.py
+          if ($LASTEXITCODE -ne 0) { throw 'Static test failed' }
           python ./tests/test-official-config.py
       - name: Syntax parse all PowerShell scripts
         shell: pwsh

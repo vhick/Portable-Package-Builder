@@ -24,7 +24,7 @@ inputs:
     required: false
     default: r1
   official-source-dir:
-    description: Optional root of a verified, extracted PortableApps Installer toolchain (App/installer, App/nsis, UPSTREAM-MANIFEST.json). Default uses bundled 3.9.24.
+    description: Optional root of a verified, extracted PortableApps Installer toolchain (App/installer, App/nsis, UPSTREAM-MANIFEST.json). Default uses bundled 3.9.26.
     required: false
     default: ''
 outputs:

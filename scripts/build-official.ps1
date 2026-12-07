@@ -1,4 +1,4 @@
-# Genuine PortableApps.com Installer 3.9.24 template, directly compiled with
+# Genuine PortableApps.com Installer 3.9.26 template, directly compiled with
 # its own vendored NSIS. No SourceForge, no GUI, no wizard EXE, no downloads.
 param(
   [Parameter(Mandatory)]$Info,
@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/common.ps1"
 Require ($IsWindows) 'Official PortableApps source compiler requires Windows.'
-# PortableApps.com Installer 3.9.24 uses a wildcard for root HTML files.
+# PortableApps.com Installer 3.9.26 uses a wildcard for root HTML files.
 # A missing help.html produced an obscure NSIS File '..\..\*.html' error
 # with Rufus. Fail early with an application-specific, actionable message.
 # Do not generate generic help here: only the application's builder knows its
@@ -21,11 +21,11 @@ $helpContent=Get-Content -LiteralPath $helpFile -Raw -ErrorAction Stop
 Require (($helpContent -match '(?is)<(?:!doctype\s+html\b|html\b)') -and ($helpContent -match '(?is)<body\b') -and ($helpContent.Length -ge 32)) "OFFICIAL_HELP_INVALID: $helpFile is empty or does not look like a usable HTML help page. Provide application-specific HTML with an HTML document and body."
 Write-Host "OFFICIAL_HELP_VALIDATED: $helpFile"
 $root=Split-Path $PSScriptRoot -Parent
-$vendor=if($OfficialSourceDir) { Resolve-Directory $OfficialSourceDir } else { Join-Path $root 'third_party/portableapps-installer-3.9.24' }
+$vendor=if($OfficialSourceDir) { Resolve-Directory $OfficialSourceDir } else { Join-Path $root 'third_party/portableapps-installer-3.9.26' }
 $manifestFile=Join-Path $vendor 'UPSTREAM-MANIFEST.json'
 Require (Test-Path -LiteralPath $manifestFile -PathType Leaf) "OFFICIAL_SOURCE_MISSING: Vendor manifest absent at $manifestFile. Supply complete extracted vendor source with a verified manifest."
 $manifest=Get-Content -LiteralPath $manifestFile -Raw | ConvertFrom-Json
-Require ($manifest.upstream_version -eq '3.9.24.0') "OFFICIAL_SOURCE_INCOMPATIBLE: Expected reviewed 3.9.24.0 source, got $($manifest.upstream_version). Upgrade upstream only after source audit and tests."
+Require ($manifest.upstream_version -eq '3.9.26.0') "OFFICIAL_SOURCE_INCOMPATIBLE: Expected reviewed 3.9.26.0 source, got $($manifest.upstream_version). Upgrade upstream only after source audit and tests."
 $installerDir=Join-Path $vendor 'App/installer'
 $vendorEntry=Join-Path $installerDir 'PortableApps.comInstaller.nsi'
 $vendorConfig=Join-Path $installerDir 'PortableApps.comInstallerConfig.nsh'
@@ -39,7 +39,7 @@ foreach($property in $manifest.critical_files.PSObject.Properties) {
   Require ($hash -eq [string]$property.Value) "OFFICIAL_SOURCE_TAMPERED: $($property.Name) SHA-256 mismatch."
 }
 $sourceText=[IO.File]::ReadAllText($vendorEntry)
-Require ($sourceText -match '!define PORTABLEAPPSINSTALLERVERSION "3\.9\.24\.0"') 'OFFICIAL_SOURCE_INCOMPATIBLE: Source version declaration changed unexpectedly.'
+Require ($sourceText -match '!define PORTABLEAPPSINSTALLERVERSION "3\.9\.26\.0"') 'OFFICIAL_SOURCE_INCOMPATIBLE: Source version declaration changed unexpectedly.'
 # Do not touch original source (or Data). Compile only an isolated snapshot.
 $workDir=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Work)
 Require (-not (Test-Path -LiteralPath $workDir)) 'Refusing to reuse official work folder; prevents stale artifacts.'
@@ -80,7 +80,7 @@ $before=@(Get-ChildItem -LiteralPath $stageParent -File -Filter '*.paf.exe')
 Require ($before.Count -eq 0) 'Stale official output already exists in isolated source stage.'
 $entry=Join-Path $generated 'PortableApps.comInstaller.nsi'
 $compileLog=Join-Path $workDir 'official-makensis.log'
-Write-Host "Compiling unchanged official PortableApps.com Installer source using bundled NSIS 3.9.24 toolchain (no wizard)."
+Write-Host "Compiling unchanged official PortableApps.com Installer source using bundled NSIS toolchain from Installer 3.9.26 (no wizard)."
 Invoke-Program $maker @('/V3',$entry) $TimeoutSeconds $generated $compileLog
 $built=@(Get-ChildItem -LiteralPath $stageParent -File -Filter '*.paf.exe')
 Require ($built.Count -eq 1) "Official compiler did not output exactly one PAF installer ($($built.Count)); see $compileLog."
@@ -94,4 +94,4 @@ Require ($list -match '(?i)App[\\/]AppInfo[\\/]appinfo\.ini') 'Official installe
 Require ($list -match [regex]::Escape($Info.Launcher)) 'Official installer missing the portable root EXE.'
 Require ($list -notmatch '(?i)Data[\\/]private[\\/]secret\.txt') 'Official installer unexpectedly contains test Data.'
 Copy-Item -LiteralPath $built[0].FullName -Destination $Target -ErrorAction Stop
-Write-Host "PASS: Unmodified official PortableApps.com Installer 3.9.24 compiled headlessly: $Target"
+Write-Host "PASS: Unmodified official PortableApps.com Installer 3.9.26 compiled headlessly: $Target"

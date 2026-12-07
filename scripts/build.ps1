@@ -39,7 +39,7 @@ foreach($chosen in $(if($Engine -eq 'both') { @('custom-nsis','official') } else
   Assert-Archive $target
   $hash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
   "$hash  $basename" | Set-Content -LiteralPath "$target.sha256" -Encoding ascii
-  [pscustomobject]@{ app_id=$meta.AppID;folder=$meta.Folder;version=$meta.Version;engine=$chosen;file=$target;sha256=$hash;provenance=$(if($chosen -eq 'official'){'official-3.9.24-source-compiled-bundled-nsis'}else{'independent-nsis'}) } |
+  [pscustomobject]@{ app_id=$meta.AppID;folder=$meta.Folder;version=$meta.Version;engine=$chosen;file=$target;sha256=$hash;provenance=$(if($chosen -eq 'official'){'official-3.9.26-source-compiled-bundled-nsis'}else{'independent-nsis'}) } |
     ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$target.json" -Encoding utf8
   $results[$chosen]=[pscustomobject]@{File=$target;Sha=$hash}
   Write-Host "VALIDATED ($chosen) $target  SHA-256 $hash"
