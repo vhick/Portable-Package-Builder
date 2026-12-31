@@ -29,4 +29,4 @@ Critical hashes checked at runtime against `UPSTREAM-MANIFEST.json` for integrit
 Official references: https://portableapps.com/apps/development/portableapps.com_installer ; https://github.com/PortableApps/Installer ; https://portableapps.com/development/portableapps.com_format
 
 
-> Historical 3.9.24 source audit retained for context. The r6 integration refreshes the source to 3.9.26; see [upgrade audit](UPGRADE-3.9.26.md).
+> Historical 3.9.24 source audit retained for context. See the [r9 source comparison for 3.9.29](UPGRADE-3.9.29.md).

@@ -1,76 +1,79 @@
-# Universal Portable Package Builder — r6 (Installer 3.9.26 source refresh)
+# Universal Portable Package Builder r9
 
-This update retains **direct, unattended compilation of the original PortableApps.com Installer 3.9.26 template** alongside the previously working independent NSIS package engine. Both can run within a Windows GitHub Actions job. The custom engine is still the default. Source archive supplied by repository author; no PortableApps.com Installer PAF is downloaded or executed in CI.
+This Windows GitHub Action builds a `.paf.exe` from an assembled portable application folder. The `official` engine compiles the original **PortableApps.com Installer 3.9.29** template with its bundled NSIS compiler. The build runs unattended without a SourceForge download or a GUI wizard. The finished installer retains the vendor's usual user interface.
 
-| `engine` | Produced output | Toolchain |
-|---|---|---|
-| `custom-nsis` (default) | Existing custom `.paf.exe` | NSIS provided on runner |
-| `official` | Genuine vendor-template `.paf.exe` | Vendored PortableApps.com 3.9.26 source + bundled NSIS |
-| `both` | Two separately named `.paf.exe` files and SHA-256 files | Both toolchains independently |
+**Upgrading from v1.1.1, r7 or r8?** Follow the [r9 update and test guide](docs/UPGRADE-3.9.29.md). The proposed release tag is `v1.1.2`. Test the exact commit before creating the tag.
 
-## New flow
+Compared with r8, only the version numbers changed in the two updated upstream source files. The new kit refreshes the bundled files, checksums, build records and Windows smoke tests. Existing applications using Format `3.9` can keep their metadata.
 
-1. Validate prepared `AppNamePortable` package and `appinfo.ini` (no source modification).
-2. Copy it to a clean, private staging folder **without Data**.
-3. Copy vendor `App/installer/*` and default wizard header bitmaps into the staged `Other/Source`.
-4. Generate `PortableApps.comInstallerConfig.nsh` from the app's actual metadata and supported `installer.ini` keys.
-5. Run `third_party/portableapps-installer-3.9.26/App/nsis/makensis.exe` **directly** on the unchanged official `.nsi` template. No wizard, GUI, user clicks, or installer download.
-6. Verify output PE and 7-Zip archive, produce a unique output name, SHA-256 and provenance JSON.
+## Choose an installer
 
-## New GitHub Actions smoke test
+| Engine | Output | Compiler |
+| --- | --- | --- |
+| `custom-nsis` (default) | One custom installer | NSIS on the Windows runner |
+| `official` | One installer built from the original 3.9.29 source | Bundled PortableApps.com NSIS |
+| `both` | Two installers with distinct filenames | Both compilers, for regression tests or existing callers |
 
-Under **Actions → Official PortableApps 3.9.26 - Real Headless Build Smoke Test** click **Run workflow**. This test builds a synthetic fixture with *both* engines and checks the official payload and exclusion of private Data. It is a real compilation test, NOT an empty-source/guard-only green test. Existing **Universal Packager Self-Test** continues validating the custom engine's upgrade, rollback, and Data preservation.
+For an application workflow, offer `custom-nsis` and `official` as separate choices. The action retains all previous inputs and outputs. The separate release publisher can stay at `vhick/portable-release-publisher@v1.1.1`.
 
-### In another repository
+## Use the action
+
+After publishing the tested tag, call the action from a Windows job. Substitute your real paths. For pre-release testing, replace `v1.1.2` with the full commit SHA.
 
 ```yaml
-- uses: vhick/Portable-Package-Builder@YOUR_NEW_TESTED_TAG
+- name: Build the PortableApps installer
+  id: package
+  uses: vhick/Portable-Package-Builder@v1.1.2
   with:
-    source-dir: work/MyAppPortable
+    source-dir: work/RufusPortable
     output-dir: dist
     engine: official
-    package-revision: r1
+    package-revision: b1r5
 ```
 
-The official build uses the bundled 3.9.26 source. Do not claim a new PortableApps installer version is included when only the *application* gets a new release; these two version numbers are independent.
+Leave `official-source-dir` blank to use the bundled files. The app builder supplies the compiled launcher, actual app files, icon, metadata and a useful root `help.html` before creating its ZIP and calling the action.
 
-## Version strategy
-
-**r6 changes:** unmodified 3.9.26 vendor template, new source hashes, updated provenance, Git byte preservation and regression tests. Optional components and online extraction remain unsupported.
-
-**Application upgrades** are automatic: `appinfo.ini` defines PackageVersion and DisplayVersion; the config is regenerated every time.
-
-**PortableApps.com Installer upgrades** are deliberately reviewed: replace the vendored source/toolchain with verified files, update `UPSTREAM-MANIFEST.json` hashes and version gate after inspecting changes in the wizard/template, and rerun the full Windows smoke test. This avoids reliance on SourceForge's mirror redirects and prevents silent breakage from future changes. r6 does not assume that any newer upstream installer is automatically compatible.
-
-## Supported official-package options
-
-Basic single-application PortableApps.com Format installer, English or Multilingual, normal version metadata, EULA (`App/AppInfo/EULA.txt`), custom NSIS installer code in `Other/Source/PortableApps.comInstallerCustom.nsh`, source-inclusion flag, main directory replacement, running-app check and up to 10 preserved/removed paths via `installer.ini`. Unsupported advanced sections (online downloads, optional components, local file copies, legacy modes) **fail explicitly** rather than being silently omitted. For those use `custom-nsis` until a matching source generator is audited. An app's `Data` is never included in the new installer stage; the generated vendor installer creates Data at installation.
-
-**Note:** The vendor installer uses its own interactive GUI when an end user opens the finished `.paf.exe` normally; only its *compilation* is fully unattended. The vendor's runtime silent-install conventions are separate from the build process and are NOT claimed to have been acceptance-tested by this update. The build does not trigger graphical UI.
-
-## Security / attribution
-
-The original official NSIS template, support files, bitmaps and bundled compiler come from the user's extracted PortableApps.com Installer 3.9.26. The original GPL headers are retained. Vendor licensing and trademark requirements apply; review distribution rights for every packaged app, particularly commercial applications. The official project states additional rules about commercial software. See `third_party/portableapps-installer-3.9.26/UPSTREAM-MANIFEST.json` for source archive provenance and reviewed critical file hashes.
-
-## Status
-
-The official and custom engines have prior successful smoke-test / Rufus builds (as reported by the project owner). **The r6 source refresh is locally checked but must pass Windows GitHub Actions and real installation/upgrade acceptance before a stable release.** A successful CI compilation does not independently prove user-data preservation through a real interactive installation and upgrade.
-
-
-## Retained from r5 — root `help.html` validation (official engine only)
-
-The official 3.9.26 installer source retains the root HTML requirement. During the real Rufus b1r4 test with 3.9.24, the missing file produced an unclear NSIS `File: "..\..\*.html" -> no files found` error. Rufus b1r5 solved it at the application-specific staging level. The shared builder now fails early with **`OFFICIAL_HELP_MISSING`** or **`OFFICIAL_HELP_INVALID`**, before running the official NSIS compiler. It does **not** manufacture an application help page (which could misstate licensing, support or help links). The `custom-nsis` engine is unchanged and does not require the help page.
-
-Place the file in the APPLICATION staging root, beside its launcher, **not in this shared builder's root**:
-
-```
+```text
 RufusPortable/
-  help.html             <-- generated by Rufus-specific builder
   RufusPortable.exe
+  help.html
   App/AppInfo/appinfo.ini
-  App/Rufus/...
-  Other/Source/installer.ini
-  Data/                 <-- user data; never shipped in installer
+  App/AppInfo/appicon.ico
+  App/AppInfo/installer.ini     (optional)
+  App/Rufus/
+  Other/Source/
+  Data/                         (excluded from the installer)
 ```
 
-Your application-specific builder should create a genuine, useful, application-specific `help.html` before building the ZIP and calling `Portable-Package-Builder`. The generic shared builder verifies its existence and basic HTML structure only when `engine: official` (or `both`) is selected. See [`docs/UPGRADE-3.9.26.md`](docs/UPGRADE-3.9.26.md) for upload/tag instructions. Use `custom-nsis` or `official` in your application workflow menu; the underlying shared action retains `both` for compatibility and automated testing, but does not force it on any application.
+The official engine checks the HTML before compilation. `OFFICIAL_HELP_MISSING` or `OFFICIAL_HELP_INVALID` means the application builder needs to supply a valid page beside the launcher. The custom engine has no such requirement.
+
+## Format 3.9 checks in r9
+
+The [December 29, 2026 revision](https://portableapps.com/development/portableapps.com_format#history) keeps the format at `3.9`. In the application's `App/AppInfo/appinfo.ini` use the following section.
+
+```ini
+[Format]
+Type=PortableApps.comFormat
+Version=3.9
+```
+
+The official build validates this field separately from the application version. For 3.2 through 3.8, it updates the temporary copy to 3.9 and leaves the original untouched. A missing, malformed or unsupported version stops official compilation. Active optional application components remain unsupported. Standard multilingual packages continue to work. See the [format guide](docs/FORMAT-3.9.md) for error messages and the language-removal setting.
+
+## Changes since v1.1.1
+
+- Updates the installer template, Scots Gaelic and Uyghur translations and reference wizard source. The 747 files under `App/nsis` match r6.
+- Checks version `3.9.29.0` and records `official-3.9.29-source-compiled-bundled-nsis` in the output JSON. The packaged app keeps its own `PackageVersion` and `DisplayVersion`.
+- Reads `App/AppInfo/installer.ini` as the upstream wizard does. Existing builders can keep `Other/Source/installer.ini`. Review any previously ignored settings before upgrading. Conflicting copies stop the official build with `OFFICIAL_CONFIG_CONFLICT`.
+- Uses the reusable workflow's own commit when checking out the packager on GitHub.com. A workflow pinned to a tested revision keeps that revision's installer sources.
+
+## Supported official packages
+
+Use a standard single-app PortableApps.com Format package. The config generator handles English, named installer languages, multilingual selection, `App/AppInfo/EULA.txt`, `Other/Source/PortableApps.comInstallerCustom.nsh`, inclusion of installer source, main directory replacement, running-app checks and up to ten entries per file or directory preservation/removal group. Review custom NSIS code before building.
+
+Optional components, online downloads, local file copying and legacy operating system packages remain outside the generator's supported features. In particular, the upstream `OptionalSectionRemovesExtraLanguages` feature needs an optional component. Enabling it stops this build with `OFFICIAL_CONFIG_UNSUPPORTED`. Ordinary multilingual installers remain supported.
+
+## Build and verification
+
+The official engine checks the source folder, copies the package without root `Data` to an isolated directory, copies the vendor template and headers, then creates the UTF-16 configuration there. It runs the bundled `App/nsis/makensis.exe` directly and verifies the resulting Windows executable and archive. Each installer has its own SHA-256 file and JSON build record. Packaging uses the supplied source snapshot and preserves the application input.
+
+Run both [Windows tests](docs/VALIDATION.md) and a real installation and upgrade before publishing. For provenance and license notices see [third-party files](third_party/README.md). This independent project uses the vendor template. It does not confer PortableApps.com certification or a digital signature.

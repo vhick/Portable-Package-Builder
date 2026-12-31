@@ -1,7 +1,7 @@
-# r4 no-download official source design
+# Building the official installer offline
 
-This file supersedes r3's missing-template/guard-only design. The latest user-provided extracted PortableApps.com Installer 3.9.26 files replace the previous 3.9.24 snapshot, including the full vendor NSIS template/compiler and necessary bitmaps. The actual package build no longer needs to fetch `PortableApps.comInstaller*.paf.exe`, follow redirects, run the graphical wizard, or rely on SourceForge mirrors. Vendor source and toolchain are **bundled** and pinned to their reviewed hashes.
+The action includes the original PortableApps.com Installer 3.9.29 template, compiler, language files and header images. It never fetches the installer PAF, follows SourceForge mirrors or starts the GUI wizard. The calling workflow still needs GitHub access to retrieve the action and any application release inputs. The custom engine can use Chocolatey if the runner lacks NSIS.
 
-The `official-source-dir` input is now optional and should normally stay blank. If used, it must reference a **reviewed extracted vendor root** containing `App/installer`, `App/nsis` and `UPSTREAM-MANIFEST.json` for version 3.9.26.0; it does not take an application's `Other/Source` anymore. The source generator always creates the application-specific config itself, in an isolated copy.
+Leave `official-source-dir` empty. If an override is needed, supply a trusted matching 3.9.29.0 source directory with the installer, NSIS, header bitmaps and `UPSTREAM-MANIFEST.json`. The build checks critical files against the reviewed hashes shipped with the action. The full bundled inventory is checked by `tests/test-vendor-integrity.py`. The wizard source directory is retained separately for review.
 
-The packaging tool's version does **not** automatically update; only the packaged application's version is dynamic. This protects CI stability and avoids pulling new untested vendor code.
+The release of the packaged application comes from its own `appinfo.ini`. A future version of the packaging tool requires a separate source comparison, manifest refresh, version check and Windows tests.

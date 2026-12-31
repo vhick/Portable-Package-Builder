@@ -16,7 +16,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Vendor integrity test failed' }
           python ./tests/test-static.py
           if ($LASTEXITCODE -ne 0) { throw 'Static test failed' }
-          python ./tests/test-official-config.py
+          python -B ./tests/test-official-config.py
+          if ($LASTEXITCODE -ne 0) { throw 'Config checks failed' }
+          python -B ./tests/test-format-39.py
+          if ($LASTEXITCODE -ne 0) { throw 'PortableApps.com Format 3.9 checks failed' }
       - name: Syntax parse all PowerShell scripts
         shell: pwsh
         run: |

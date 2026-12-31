@@ -1,3 +1,5 @@
+> Archived r6 instructions. For the current kit, follow the [r9 upgrade guide](UPGRADE-3.9.29.md).
+
 # r6 — PortableApps.com Installer 3.9.26 upgrade
 
 Proposed shared action release: `v1.1.1` (not published by this kit). Keep `v1.1.0` unchanged as rollback. The separate publisher remains `vhick/portable-release-publisher@v1.1.1`.

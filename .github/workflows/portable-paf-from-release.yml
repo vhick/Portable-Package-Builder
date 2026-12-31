@@ -54,8 +54,9 @@ jobs:
       - name: Checkout universal packaging scripts (separate directory)
         uses: actions/checkout@v4
         with:
-          repository: vhick/Portable-Package-Builder
-          ref: main
+          # Keep the packaged installer on the commit that defined this job.
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           path: .upb-tool
           persist-credentials: false
       - name: Verify source ZIP and extract once

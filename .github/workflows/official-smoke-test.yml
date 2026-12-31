@@ -1,4 +1,4 @@
-name: Official PortableApps 3.9.26 - Real Headless Build Smoke Test
+name: Official PortableApps 3.9.29 - Real Headless Build Smoke Test
 on:
   workflow_dispatch:
   push:
@@ -6,13 +6,20 @@ on:
       - 'scripts/build-official.ps1'
       - 'scripts/generate-official-config.py'
       - 'tests/test-official.ps1'
+      - 'tests/test-official-config.py'
+      - 'tests/test-format-39.py'
+      - 'tests/test-static.py'
+      - 'scripts/common.ps1'
+      - 'third_party/portableapps-installer-wizard-source/**'
+      - '.github/workflows/portable-paf-from-release.yml'
       - 'README.md'
-      - 'docs/UPGRADE-3.9.26.md'
+      - 'docs/UPGRADE-3.9.29.md'
+      - 'docs/FORMAT-3.9.md'
       - 'tests/test-vendor-integrity.py'
       - '.gitattributes'
       - 'scripts/build.ps1'
       - 'action.yml'
-      - 'third_party/portableapps-installer-3.9.26/**'
+      - 'third_party/portableapps-installer-3.9.29/**'
       - '.github/workflows/official-smoke-test.yml'
 permissions:
   contents: read
@@ -29,7 +36,16 @@ jobs:
           python --version
           python ./tests/test-vendor-integrity.py
           if ($LASTEXITCODE -ne 0) { throw 'Vendor integrity test failed' }
-          if (-not (Test-Path 'third_party/portableapps-installer-3.9.26/App/nsis/makensis.exe')) { throw 'Bundled NSIS missing' }
+          if (-not (Test-Path 'third_party/portableapps-installer-3.9.29/App/nsis/makensis.exe')) { throw 'Bundled NSIS missing' }
+      - name: Check action contract and 3.9.29 configuration
+        shell: pwsh
+        run: |
+          python -B ./tests/test-static.py
+          if ($LASTEXITCODE -ne 0) { throw 'Static checks failed' }
+          python -B ./tests/test-official-config.py
+          if ($LASTEXITCODE -ne 0) { throw 'Config checks failed' }
+          python -B ./tests/test-format-39.py
+          if ($LASTEXITCODE -ne 0) { throw 'PortableApps.com Format 3.9 checks failed' }
       - name: Install custom NSIS compiler if needed (not for official engine)
         shell: pwsh
         run: |
@@ -44,7 +60,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: portableapps-official-3_9_26-diagnostics
+          name: portableapps-official-3_9_29-diagnostics
           path: official-smoke-diagnostics/*.log
           if-no-files-found: warn
           retention-days: 7
